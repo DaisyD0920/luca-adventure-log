@@ -1,0 +1,12 @@
+# 本地工具目录与运行产物（不进仓库）
+node_modules/
+.probe/
+.workbuddy/
+
+# WorkBuddy 应用发布标记文件
+.wbapp_*.genie
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log

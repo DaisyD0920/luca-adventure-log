@@ -1,0 +1,26 @@
+{
+  "name": "小勇者的冒险手账",
+  "short_name": "冒险手账",
+  "description": "给小学生的手绘风每日冒险手账：今日作业、本周单词、阅读藏宝图与游戏时间存折。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF5E4",
+  "theme_color": "#FBF5E4",
+  "icons": [
+    {
+      "src": "/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

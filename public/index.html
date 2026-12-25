@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF5E4">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="冒险手账">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="给小学生的手绘风每日冒险手账：今日作业（可回看和提前安排）、本周单词、阅读藏宝图、游戏时间存折、每周备忘录、勇气卡册与首页小计时器。">
+  <title>Luca 的冒险手账</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/fonts/zcool/zcool.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="page-doodles" aria-hidden="true">
+    <svg class="doodle doodle-tl" viewBox="0 0 120 120" width="120" height="120">
+      <path d="M18 88C36 52 70 30 104 26c-6 36-34 68-72 76" fill="#8DC26A" opacity=".28"/>
+      <path d="M22 92c22-30 48-50 78-62M44 64c2-10 2-18 0-26M62 48c2-8 2-14 0-20" fill="none" stroke="#4C7B3C" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+    </svg>
+    <svg class="doodle doodle-br" viewBox="0 0 160 160" width="160" height="160">
+      <path d="M24 128c22-34 52-56 92-64 10-2 20 0 26 8-14 38-46 62-90 68" fill="#FFD34E" opacity=".26"/>
+      <path d="M28 134c30-34 62-54 104-66" fill="none" stroke="#B8861B" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+      <path d="M120 30l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#FFD34E" opacity=".45"/>
+    </svg>
+    <svg class="doodle doodle-mid" viewBox="0 0 90 90" width="90" height="90">
+      <path d="M14 46l6 13 14 2-11 9 4 14-13-8-13 8 4-14-11-9 14-2z" fill="none" stroke="#4C7B3C" stroke-width="3" stroke-linejoin="round" opacity=".28"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <img class="brand-logo" src="/assets/logo.svg" width="58" height="58" alt="">
+        <div class="brand-text">
+          <p class="brand-kicker">LUCA'S ADVENTURE LOG</p>
+          <h1 class="brand-title"><span id="brand-name">Luca</span> 的冒险手账</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="hud-pill" id="hud-balance" type="button" data-action="go-reward" aria-label="查看游戏时间存折">
+          <span class="hud-gem" aria-hidden="true">
+            <svg viewBox="0 0 24 32" width="22" height="29">
+              <path d="M7 2.5h10l4.5 8.2L12 29.5 2.5 10.7z" fill="#FFD34E" stroke="#2F3B2A" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M2.8 10.8h18.4M7.2 3l4.8 7.8L16.8 3M12 10.8v18.2" fill="none" stroke="#2F3B2A" stroke-width="1.8" stroke-linejoin="round" opacity=".75"/>
+            </svg>
+          </span>
+          <span class="hud-label">游戏时间</span>
+          <strong class="hud-number" id="hud-minutes">0</strong>
+          <span class="hud-unit" id="hud-unit">分钟</span>
+        </button>
+        <button class="icon-btn header-save" type="button" data-action="open-settings" aria-label="存档与设置" title="存档与设置">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 3.5h11l3 3v14H5z"/>
+            <path d="M8 3.5v6h8v-6M8 20.5v-7h8v7"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabbar" aria-label="手账模块" role="tablist">
+      <button class="tab is-active" type="button" role="tab" id="tab-home" data-tab="home" aria-selected="true" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5.5" y="4.5" width="16" height="20" rx="3.5"/>
+            <path d="M8.5 4.5V3.8a1.8 1.8 0 013.6 0v.7M17 4.5v-.7a1.8 1.8 0 013.6 0v.7" opacity=".55"/>
+            <path d="M9.5 10l2.2 2.2 4.4-4.6M9.5 16h8.5M9.5 20h6"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>今日作业</strong><small>Daily Quests</small></span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-words" data-tab="words" aria-selected="false" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="4.5" width="15.5" height="19" rx="3.5"/>
+            <path d="M20.5 8.5l3.2 3.2-8.4 9.2-4.2 1 1-4.2z"/>
+            <path d="M9 10.5h6M9 14.5h4"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>本周单词</strong><small>Word Dex</small></span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-reading" data-tab="reading" aria-selected="false" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 7.5C11 5.4 7.5 5.2 4 6.3v15c3.5-1 7-.8 10 1.2 3-2 6.5-2.2 10-1.2v-15c-3.5-1.1-7-.9-10 1.2z"/>
+            <path d="M14 7.5v15M7 10.5h3.5M7 14h3.5M17.5 10.5H21M17.5 14H21"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>阅读手账</strong><small>Reading Map</small></span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-reward" data-tab="reward" aria-selected="false" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4h10l5 6.5L14 25 4 10.5z"/>
+            <path d="M4 10.5h20M9.2 4.2L14 10.5l4.8-6.3M14 10.5V25" opacity=".8"/>
+            <path d="M21.5 3.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>奖励存折</strong><small>Time Vault</small></span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-memo" data-tab="memo" aria-selected="false" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 5.5a6.5 6.5 0 00-6.5 6.5v5l-2 3h17l-2-3v-5A6.5 6.5 0 0014 5.5z"/>
+            <path d="M11.5 23.5a2.7 2.7 0 005 0"/>
+            <path d="M22.5 5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>备忘录</strong><small>Memo Board</small></span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-cards" data-tab="cards" aria-selected="false" aria-controls="view">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5.5" y="4.5" width="15" height="20" rx="3.5"/>
+            <path d="M13 9.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z"/>
+            <path d="M23.5 4.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="tab-text"><strong>勇气卡册</strong><small>Card Album</small></span>
+      </button>
+    </nav>
+
+    <main id="main" class="main" tabindex="-1">
+      <section id="view" class="view" role="tabpanel" aria-labelledby="tab-home"></section>
+    </main>
+
+    <footer class="site-footer">
+      <span>每天进步一点点，小勇者慢慢升级。</span>
+      <span class="footer-dot">·</span>
+      <span>记录只保存在这台设备的浏览器里</span>
+    </footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <div id="confetti-root" class="confetti-root" aria-hidden="true"></div>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+
+  <script src="/app.js"></script>
+</body>
+</html>
