@@ -1,0 +1,9 @@
+{
+  "name": "adventure-sync",
+  "version": "1.0.0",
+  "description": "小勇者的冒险手账 · 云数据库跨端同步云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

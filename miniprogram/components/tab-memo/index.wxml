@@ -1,0 +1,83 @@
+<view class="memo-view {{isWide ? 'is-wide' : 'is-phone'}}">
+  <view class="page-head">
+    <text class="kicker">WEEKLY MEMO</text>
+    <view class="page-title-row">
+      <text class="page-title">每周备忘录</text>
+      <text class="pill pill-sun">每周 {{vm.totalCount}} 项</text>
+    </view>
+    <text class="page-sub">每周固定要上的课和要参加的活动都记在这里，今天要做什么，一眼就知道。</text>
+  </view>
+
+  <!-- 今天条 -->
+  <view class="card memo-today">
+    <view class="tape"></view>
+    <view class="memo-today-date">
+      <text class="kicker">TODAY · 今天</text>
+      <text class="memo-today-day">{{vm.todayDateText}}</text>
+    </view>
+    <view class="memo-today-body">
+      <view wx:if="{{vm.todayList.length}}" class="memo-today-list">
+        <view wx:for="{{vm.todayList}}" wx:key="id" class="memo-today-item">
+          <text class="memo-time-badge {{item.timeText ? '' : 'is-soft'}}">{{item.timeText || '时间待定'}}</text>
+          <text class="memo-today-name">{{item.title}}</text>
+          <text wx:if="{{item.note}}" class="memo-today-note">{{item.note}}</text>
+        </view>
+      </view>
+      <text wx:else class="memo-today-free">今天没有固定安排，时间可以自己支配。</text>
+    </view>
+  </view>
+
+  <!-- 一周安排 -->
+  <view class="card memo-board">
+    <view class="card-head">
+      <view class="card-head-left">
+        <view class="title-doodle">
+          <image class="ico-md" src="/assets/icons/bell.png" />
+        </view>
+        <text class="card-title">一周安排</text>
+        <text class="count-badge">{{vm.totalCount}} 项</text>
+      </view>
+      <view class="memo-actions">
+        <button class="btn btn-ghost btn-sm" disabled="{{!vm.missingPresets}}" bindtap="onRestoreMemos">
+          <image class="ico-xs" src="/assets/icons/refresh.png" />
+          <text>补回默认</text>
+        </button>
+        <button class="btn btn-sun btn-sm" bindtap="onAddMemo">
+          <image class="ico-xs" src="/assets/icons/plus.png" />
+          <text>添加备忘</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="memo-week">
+      <view
+        wx:for="{{vm.rows}}"
+        wx:key="day"
+        class="memo-row {{item.isToday ? 'is-today' : ''}} {{item.items.length ? '' : 'is-blank'}}"
+      >
+        <view class="memo-day">
+          <text class="memo-day-name">{{item.label}}</text>
+          <text wx:if="{{item.isToday}}" class="memo-today-tag">今天</text>
+        </view>
+        <view class="memo-items">
+          <block wx:if="{{item.items.length}}">
+            <view wx:for="{{item.items}}" wx:for-item="m" wx:key="id" class="memo-item tone-{{m.tone}}">
+              <text class="memo-time-badge {{m.timeText ? '' : 'is-soft'}}">{{m.timeText || '时间待定'}}</text>
+              <view class="memo-main">
+                <text class="memo-title">{{m.title}}</text>
+                <text wx:if="{{m.note}}" class="memo-note">{{m.note}}</text>
+              </view>
+              <button class="icon-ghost" data-id="{{m.id}}" bindtap="onEditMemo">
+                <image class="ico-sm" src="/assets/icons/edit.png" />
+              </button>
+              <button class="icon-ghost is-danger" data-id="{{m.id}}" bindtap="onDeleteMemo">
+                <image class="ico-sm" src="/assets/icons/trash-coral.png" />
+              </button>
+            </view>
+          </block>
+          <text wx:else class="memo-none">没有安排</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,291 @@
+.words-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.capture-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.capture-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #57644F;
+}
+
+.capture-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.capture-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.capture-error {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.err-text {
+  flex: 1;
+}
+
+/* 单词网格：手机1列，iPad竖屏2列，iPad横屏3列 */
+.word-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.is-wide .word-grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.is-landscape .word-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.word-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.word-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.word-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.word-main {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2F3B2A;
+  word-break: break-word;
+}
+
+.phon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.uk-tag {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #EAF3DD;
+  border: 1px solid #5E9B45;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2E5526;
+}
+
+.phon {
+  font-size: 13px;
+  color: #57644F;
+  font-weight: 600;
+}
+
+.phon.is-empty {
+  color: #9AA592;
+}
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #FFF2C7;
+  border: 1.8px solid #2F3B2A;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2F3B2A;
+  flex-shrink: 0;
+  width: auto !important;
+}
+
+.speak-btn.is-playing {
+  background: #EAF3DD;
+  border-color: #3E6F32;
+  color: #2E5526;
+}
+
+.meaning-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meaning-en {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(47, 59, 42, 0.16);
+}
+
+.meaning-line {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2F3B2A;
+}
+
+.badge-zh,
+.badge-en {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.badge-zh {
+  background: #FFF2C7;
+  color: #6B4A00;
+}
+
+.badge-en {
+  background: #EAF3DD;
+  color: #2E5526;
+}
+
+.pos-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 5px;
+  border-radius: 6px;
+  background: #F3EAD2;
+  font-size: 11px;
+  font-weight: 700;
+  color: #57644F;
+}
+
+.meaning-text {
+  word-break: break-word;
+}
+
+.en-muted {
+  font-size: 13px;
+  color: #7E8A76;
+}
+
+.word-forms {
+  font-size: 12px;
+  color: #57644F;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(47, 59, 42, 0.12);
+}
+
+.word-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1.5px solid rgba(47, 59, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.word-source {
+  font-size: 11px;
+  color: #7E8A76;
+}
+
+.word-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.empty-art {
+  width: 148px;
+  height: 104px;
+  margin: 0 auto 6px;
+  display: block;
+}
+
+.archive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.archive-title {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.archive-toggle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3E6F32;
+}
+
+.archive-body {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.archive-week-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #3E6F32;
+  margin-bottom: 8px;
+}
+
+.word-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: #FBF5E4;
+}
+
+.word-mini-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.word-mini-word {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.word-mini-phon {
+  font-size: 12px;
+  color: #57644F;
+}
+
+.word-mini-zh {
+  font-size: 13px;
+  color: #57644F;
+  word-break: break-word;
+}

@@ -1,0 +1,254 @@
+.cards-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.draw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: linear-gradient(135deg, #FFFDF4 0%, #FFF7DC 60%, #EAF3DD 100%);
+}
+
+.is-wide .draw-panel {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 22px;
+}
+
+.draw-panel-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: #2F3B2A;
+  margin-bottom: 5px;
+}
+
+.draw-panel-sub {
+  display: block;
+  font-size: 13px;
+  color: #57644F;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.draw-panel-progress {
+  background: rgba(255, 254, 249, 0.9);
+  border: 1.8px solid rgba(47, 59, 42, 0.24);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.draw-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.dp-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #57644F;
+}
+
+.dp-num {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2F3B2A;
+}
+
+.draw-bar {
+  height: 11px;
+  background: rgba(47, 59, 42, 0.1);
+  border: 1.6px solid #2F3B2A;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.draw-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFD34E, #5E9B45);
+  border-radius: 999px;
+}
+
+.draw-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2F3B2A;
+}
+
+.tally-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.2px solid #2F3B2A;
+}
+
+.tally.is-legend .tally-dot { background: #FFD34E; }
+.tally.is-rare .tally-dot { background: #8DC7E0; }
+.tally.is-common .tally-dot { background: #8DC26A; }
+
+.draw-panel-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #7E8A76;
+}
+
+.card-group-head {
+  margin-bottom: 14px;
+}
+
+.card-group-sub {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #57644F;
+}
+
+/* 卡片网格：手机3列，iPad竖屏4列，iPad横屏5列 */
+.tcg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.is-wide .tcg-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.is-landscape .tcg-grid {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.tcg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 9px;
+  border-radius: 16px;
+  border: 2px solid #2F3B2A;
+  box-shadow: 2px 3px 0 rgba(47, 59, 42, 0.16);
+  background: #FFFEF9;
+}
+
+.tcg.rarity-legend {
+  background: linear-gradient(160deg, #FFFDF4 0%, #FFE7A0 100%);
+  border-color: #B8861B;
+}
+
+.tcg.rarity-rare {
+  background: linear-gradient(160deg, #FFFDF4 0%, #DCEEF5 100%);
+  border-color: #3E6F88;
+}
+
+.tcg.rarity-common {
+  background: linear-gradient(160deg, #FFFDF4 0%, #EAF3DD 100%);
+}
+
+.tcg.is-locked {
+  background: #F3EAD2;
+  border-color: rgba(47, 59, 42, 0.3);
+  border-style: dashed;
+}
+
+.tcg-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #57644F;
+  margin-bottom: 4px;
+}
+
+.is-wide .tcg-top {
+  font-size: 11px;
+}
+
+.tcg-art {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 6px;
+}
+
+.is-wide .tcg-art {
+  width: 96px;
+  height: 96px;
+}
+
+.tcg-art-img {
+  width: 86%;
+  height: 86%;
+}
+
+.tcg-art-img.is-silhouette {
+  opacity: 0.16;
+  filter: brightness(0);
+}
+
+.tcg-mystery {
+  position: absolute;
+  font-size: 28px;
+  font-weight: 800;
+  color: #57644F;
+}
+
+.tcg-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2F3B2A;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.is-wide .tcg-name {
+  font-size: 15px;
+}
+
+.tcg-en {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #7E8A76;
+  text-align: center;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.card-count {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FFD34E;
+  border: 1.6px solid #2F3B2A;
+  font-size: 11px;
+  font-weight: 800;
+  color: #2F3B2A;
+}

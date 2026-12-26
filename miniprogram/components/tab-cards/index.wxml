@@ -1,0 +1,82 @@
+<view class="cards-view {{isWide ? 'is-wide' : 'is-phone'}} {{isLandscape ? 'is-landscape' : ''}}">
+  <view class="page-head">
+    <text class="kicker">CARD ALBUM</text>
+    <view class="page-title-row">
+      <text class="page-title">勇气卡册</text>
+      <text class="pill pill-sun">已集 {{vm.unique}}/{{vm.total}}</text>
+    </view>
+    <text class="page-sub">每完成一项今日作业，就会自动抽一张卡。每项作业每天只送一次抽卡机会，抽到的卡片会一直留在卡册里。</text>
+  </view>
+
+  <!-- 抽卡引导与进度卡 -->
+  <view class="card draw-panel">
+    <view class="tape"></view>
+    <view class="draw-panel-copy">
+      <text class="kicker">CARD DRAW</text>
+      <text class="draw-panel-title">{{vm.pending > 0 ? '还有 ' + vm.pending + ' 次抽卡机会在等你！' : '完成作业，卡片就会自己跳出来'}}</text>
+      <text class="draw-panel-sub">{{vm.pending > 0 ? '点下面的按钮，看看这次会遇见谁。' : '回到「今日作业」勾选一项完成，抽卡弹窗会自动弹出，还附赠一句彩虹屁。'}}</text>
+      <button wx:if="{{vm.pending > 0}}" class="btn btn-sun btn-lg" bindtap="onDrawCard">
+        <image class="ico-md" src="/assets/icons/cards.png" />
+        <text>立即抽卡{{vm.pending > 1 ? '（还剩 ' + vm.pending + ' 次）' : ''}}</text>
+      </button>
+      <button wx:else class="btn btn-ghost" bindtap="onGoHome">
+        <image class="ico-sm" src="/assets/icons/book.png" />
+        <text>去完成今日作业</text>
+      </button>
+    </view>
+
+    <view class="draw-panel-progress">
+      <view class="draw-progress-head">
+        <text class="dp-label">卡册进度</text>
+        <text class="dp-num">{{vm.unique}} / {{vm.total}}</text>
+      </view>
+      <view class="draw-bar">
+        <view class="draw-bar-fill" style="width: {{vm.pct}}%;"></view>
+      </view>
+      <view class="draw-tally">
+        <view wx:for="{{vm.tally}}" wx:key="key" class="tally is-{{item.key}}">
+          <view class="tally-dot"></view>
+          <text>{{item.label}} {{item.got}}/{{item.total}}</text>
+        </view>
+      </view>
+      <text class="draw-panel-note">{{vm.copiesNote}}</text>
+    </view>
+  </view>
+
+  <!-- 三档稀有度卡片分组 -->
+  <view wx:for="{{vm.groups}}" wx:key="rarity" class="card card-group group-{{item.rarity}}">
+    <view class="card-group-head">
+      <view class="card-head-left">
+        <view class="title-doodle">
+          <image class="ico-md" src="/assets/icons/cards.png" />
+        </view>
+        <text class="card-title">{{item.label}}卡片</text>
+        <text class="count-badge">{{item.got}}/{{item.total}}</text>
+      </view>
+      <text class="card-group-sub">{{item.copy}}</text>
+    </view>
+
+    <view class="tcg-grid">
+      <view
+        wx:for="{{item.cards}}"
+        wx:for-item="c"
+        wx:key="id"
+        class="tcg rarity-{{c.rarity}} {{c.locked ? 'is-locked' : ''}}"
+        data-id="{{c.id}}"
+        bindtap="onViewCard"
+      >
+        <view class="tcg-top">
+          <text class="tcg-rarity">{{c.starsText}} {{c.rarityLabel}}</text>
+          <text class="tcg-no">No.{{c.no}}</text>
+        </view>
+        <view class="tcg-art">
+          <image class="tcg-art-img {{c.locked ? 'is-silhouette' : ''}}" src="/assets/cards/{{c.id}}.png" mode="aspectFit" />
+          <text wx:if="{{c.locked}}" class="tcg-mystery">?</text>
+        </view>
+        <text class="tcg-name">{{c.locked ? '？？？' : c.name}}</text>
+        <text class="tcg-en">{{c.locked ? 'NOT YET' : c.en}}</text>
+        <text wx:if="{{!c.locked && c.count > 1}}" class="card-count">×{{c.count}}</text>
+      </view>
+    </view>
+  </view>
+</view>

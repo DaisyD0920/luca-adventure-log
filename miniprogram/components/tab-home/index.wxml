@@ -1,0 +1,316 @@
+<view class="home-view {{isWide ? 'is-wide' : 'is-phone'}}">
+  <!-- Hero 概览卡 -->
+  <view class="card hero-banner {{vm.mode !== 'today' ? 'is-' + vm.mode : ''}}">
+    <view class="hero-top-row">
+      <view class="hero-copy-head">
+        <text class="hero-greeting">{{vm.greeting}}</text>
+        <view class="hero-datebar">
+          <text class="hero-date">{{vm.cnDate}}</text>
+          <text wx:if="{{vm.isToday}}" class="hero-day-tag is-today">今天</text>
+          <block wx:else>
+            <text class="hero-day-tag">{{vm.relLabel}}</text>
+            <button class="link-btn hero-back-today" bindtap="onDayToday">回到今天</button>
+          </block>
+        </view>
+      </view>
+
+      <!-- 迷你秒表 -->
+      <view class="hero-timer {{timerRunning ? 'is-running' : ''}} {{timerPaused ? 'is-paused' : ''}}">
+        <image class="ico-sm" src="/assets/icons/clock.png" mode="aspectFit" />
+        <text class="timer-display">{{timerDisplay}}</text>
+        <button class="timer-round timer-toggle" bindtap="onTimerToggle">
+          <image class="ico-xs" src="{{timerRunning ? '/assets/icons/pause-fill.png' : '/assets/icons/play-fill.png'}}" mode="aspectFit" />
+        </button>
+        <button class="timer-round" bindtap="onTimerReset">
+          <image class="ico-xs" src="/assets/icons/refresh.png" mode="aspectFit" />
+        </button>
+      </view>
+    </view>
+
+    <text class="hero-title">{{vm.heroTitle}}</text>
+    <text class="hero-desc">{{vm.heroDesc}}</text>
+
+    <view class="hero-progress">
+      <view class="hero-progress-top">
+        <text class="hero-progress-label">{{vm.progressLabel}}</text>
+        <text class="hero-progress-num">{{vm.done}} / {{vm.total}}{{vm.total > 0 ? ' · ' + vm.percent + '%' : ''}}</text>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill {{vm.allDone ? 'is-full' : ''}}" style="width: {{vm.percent}}%;"></view>
+      </view>
+      <view class="hero-chips">
+        <block wx:if="{{vm.isToday}}">
+          <view class="pill pill-soft">
+            <image class="ico-xs" src="/assets/gem.png" mode="aspectFit" />
+            <text>今日已赚 +{{vm.earned}} 分钟</text>
+          </view>
+          <view wx:if="{{vm.allDone}}" class="pill pill-leaf">
+            <image class="ico-xs" src="/assets/icons/star-fill.png" mode="aspectFit" />
+            <text>今日通关</text>
+          </view>
+          <view wx:elif="{{vm.total > 0}}" class="pill">
+            <image class="ico-xs" src="/assets/icons/leaf.png" mode="aspectFit" />
+            <text>还差 {{vm.remaining}} 项通关</text>
+          </view>
+        </block>
+        <block wx:elif="{{vm.isPast}}">
+          <view wx:if="{{vm.hasRecord || vm.earned > 0}}" class="pill pill-soft">
+            <image class="ico-xs" src="/assets/gem.png" mode="aspectFit" />
+            <text>当日赚取 +{{vm.earned}} 分钟</text>
+          </view>
+          <view wx:if="{{vm.allDone}}" class="pill pill-leaf">
+            <image class="ico-xs" src="/assets/icons/star-fill.png" mode="aspectFit" />
+            <text>当天通关</text>
+          </view>
+          <view class="pill">
+            <image class="ico-xs" src="/assets/icons/clock.png" mode="aspectFit" />
+            <text>仅供回看</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="pill pill-soft">
+            <image class="ico-xs" src="/assets/icons/clock.png" mode="aspectFit" />
+            <text>{{vm.relLabel}}</text>
+          </view>
+          <view class="pill">
+            <image class="ico-xs" src="/assets/icons/book.png" mode="aspectFit" />
+            <text>计划 {{vm.total}} 项</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 5日切换条 -->
+    <view class="day-nav">
+      <button class="day-arrow" bindtap="onDayPrev">
+        <image class="ico-sm" src="/assets/icons/arrow-left.png" mode="aspectFit" />
+      </button>
+      <view class="day-strip">
+        <button
+          wx:for="{{vm.dayChips}}"
+          wx:key="key"
+          class="day-chip {{item.isActive ? 'is-active' : ''}} {{item.isToday ? 'is-today' : ''}}"
+          data-date="{{item.key}}"
+          bindtap="onDayPick"
+        >
+          <text class="day-chip-wd">{{item.label}}</text>
+          <text class="day-chip-num">{{item.dayNum}}</text>
+        </button>
+      </view>
+      <button class="day-arrow" bindtap="onDayNext">
+        <image class="ico-sm" src="/assets/icons/arrow.png" mode="aspectFit" />
+      </button>
+    </view>
+  </view>
+
+  <!-- 主体区：iPad 双栏 / 手机单栏 -->
+  <view class="home-grid">
+    <!-- 左栏：任务清单 -->
+    <view class="card task-card">
+      <view class="tape"></view>
+      <view class="card-head">
+        <view class="card-head-left">
+          <view class="title-doodle">
+            <image class="ico-md" src="/assets/icons/book.png" mode="aspectFit" />
+          </view>
+          <text class="card-title">{{vm.cardTitle}}</text>
+          <text class="count-badge">{{vm.done}}/{{vm.total}}</text>
+          <view wx:if="{{vm.allDone}}" class="stamp-clear">
+            <image class="ico-xs" src="/assets/icons/star-fill.png" mode="aspectFit" />
+            <text>{{vm.stampText}}</text>
+          </view>
+        </view>
+        <button
+          wx:if="{{!vm.isPast}}"
+          class="btn btn-ghost btn-sm"
+          disabled="{{!vm.missingPresets}}"
+          bindtap="onRestorePresets"
+        >
+          <image class="ico-xs" src="/assets/icons/refresh.png" mode="aspectFit" />
+          <text>补回默认</text>
+        </button>
+      </view>
+
+      <view wx:if="{{!vm.isToday}}" class="day-mode-banner">
+        <image class="ico-sm" src="{{vm.isPast ? '/assets/icons/clock.png' : '/assets/icons/edit.png'}}" mode="aspectFit" />
+        <text>{{vm.modeBanner}}</text>
+      </view>
+
+      <view wx:if="{{vm.tasks.length}}" class="task-list">
+        <view
+          wx:for="{{vm.tasks}}"
+          wx:key="id"
+          class="task-item {{item.done ? 'is-done' : ''}} {{vm.isPast ? 'is-readonly' : ''}} {{vm.isFuture ? 'is-planned' : ''}}"
+        >
+          <text class="task-index">{{item.indexText}}</text>
+          <button
+            class="task-check {{item.done ? 'is-checked' : ''}}"
+            disabled="{{vm.isPast}}"
+            data-id="{{item.id}}"
+            bindtap="onToggleTask"
+          >
+            <image
+              wx:if="{{item.done}}"
+              class="ico-md"
+              src="/assets/icons/check-white.png"
+              mode="aspectFit"
+            />
+          </button>
+          <view class="task-body" data-id="{{item.id}}" bindtap="onToggleTask">
+            <text class="task-title">{{item.title}}</text>
+            <view class="task-sub">
+              <view class="reward-tag">
+                <image class="ico-xs" src="/assets/gem.png" mode="aspectFit" />
+                <text>完成 +1 分钟</text>
+              </view>
+              <block wx:if="{{item.bonusKind}}">
+                <view wx:if="{{item.bonusAwarded}}" class="bonus-done">
+                  <image class="ico-xs" src="/assets/icons/check.png" mode="aspectFit" />
+                  <text>{{item.bonusLabel}}全对 +{{vm.allCorrectMinutes}} 已领</text>
+                </view>
+                <button
+                  wx:elif="{{item.done && vm.isToday}}"
+                  class="bonus-btn"
+                  data-id="{{item.id}}"
+                  catchtap="onAwardBonus"
+                >
+                  <image class="ico-xs" src="/assets/icons/star-fill.png" mode="aspectFit" />
+                  <text>全对？再领 +{{vm.allCorrectMinutes}} 分钟</text>
+                </button>
+                <text wx:elif="{{item.done}}" class="bonus-static">全对 +{{vm.allCorrectMinutes}} 没领</text>
+                <text wx:else class="bonus-static">全对再 +{{vm.allCorrectMinutes}} 分钟</text>
+              </block>
+            </view>
+          </view>
+          <button
+            wx:if="{{!vm.isPast}}"
+            class="icon-ghost is-danger"
+            data-id="{{item.id}}"
+            bindtap="onDeleteTask"
+          >
+            <image class="ico-md" src="/assets/icons/trash-coral.png" mode="aspectFit" />
+          </button>
+        </view>
+      </view>
+
+      <view wx:else class="empty-state">
+        <text class="empty-title">{{vm.emptyTitle}}</text>
+        <text class="empty-text">{{vm.emptyText}}</text>
+      </view>
+
+      <!-- 添加任务 -->
+      <view wx:if="{{!vm.isPast}}" class="task-add">
+        <view class="task-add-label">
+          <image class="ico-sm" src="/assets/icons/plus.png" mode="aspectFit" />
+          <text>{{vm.isFuture ? '给 ' + vm.mdText + ' 添加任务' : '添加今天的任务'}}</text>
+        </view>
+        <view class="add-row">
+          <input
+            class="input add-input"
+            value="{{newTaskTitle}}"
+            maxlength="30"
+            placeholder="例如：默写第三单元生字"
+            confirm-type="done"
+            cursor-spacing="20"
+            bindinput="onTaskInput"
+            bindconfirm="onSubmitTask"
+          />
+          <button class="btn btn-sun" bindtap="onSubmitTask">
+            <image class="ico-sm" src="/assets/icons/plus.png" mode="aspectFit" />
+            <text>添加</text>
+          </button>
+        </view>
+        <view class="add-options">
+          <text class="add-options-label">完成奖励：</text>
+          <view class="kind-picker">
+            <button
+              class="kind-opt {{newTaskKind === '' ? 'is-active' : ''}}"
+              data-kind=""
+              bindtap="onPickKind"
+            >普通 · +1</button>
+            <button
+              class="kind-opt {{newTaskKind === 'oral' ? 'is-active' : ''}}"
+              data-kind="oral"
+              bindtap="onPickKind"
+            >口算 · 全对+{{vm.allCorrectMinutes}}</button>
+            <button
+              class="kind-opt {{newTaskKind === 'dictation' ? 'is-active' : ''}}"
+              data-kind="dictation"
+              bindtap="onPickKind"
+            >默写 · 全对+{{vm.allCorrectMinutes}}</button>
+          </view>
+        </view>
+        <text class="field-hint {{taskHintError ? 'is-error' : ''}}">{{taskHint}}</text>
+      </view>
+    </view>
+
+    <!-- 右栏：奖励规则 + 当日备忘 + 小提示 -->
+    <view class="home-side">
+      <view class="card today-memo-card">
+        <view class="card-head">
+          <view class="card-head-left">
+            <view class="title-doodle">
+              <image class="ico-sm" src="/assets/icons/bell.png" mode="aspectFit" />
+            </view>
+            <text class="card-title">{{vm.isToday ? '今天的安排' : '那天的安排'}}</text>
+            <text class="pill">{{vm.dayMemoLabel}}</text>
+          </view>
+        </view>
+        <view wx:if="{{vm.dayMemos.length}}" class="today-memo-list">
+          <view wx:for="{{vm.dayMemos}}" wx:key="id" class="today-memo-item">
+            <text class="memo-time-tag {{item.timeText ? '' : 'is-soft'}}">{{item.timeText || '时间待定'}}</text>
+            <view class="today-memo-texts">
+              <text class="today-memo-name">{{item.title}}</text>
+              <text wx:if="{{item.note}}" class="today-memo-note">{{item.note}}</text>
+            </view>
+          </view>
+        </view>
+        <text wx:else class="today-memo-none">{{vm.isToday ? '今天' : '这天'}}没有固定安排，可以自由安排时间。</text>
+        <button class="link-btn today-memo-more" bindtap="onGoMemo">
+          <text>看整周备忘录</text>
+          <image class="ico-xs" src="/assets/icons/arrow.png" mode="aspectFit" />
+        </button>
+      </view>
+
+      <view class="card rules-card">
+        <text class="kicker">HOW TO EARN</text>
+        <text class="card-title">冒险奖励规则</text>
+        <view class="rules-list">
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/check.png" /></view><text>完成一项作业</text></view>
+            <text class="rule-points is-plus">+1 分钟</text>
+          </view>
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/bolt.png" /></view><text>口算全对</text></view>
+            <text class="rule-points is-plus">+{{vm.allCorrectMinutes}} 分钟</text>
+          </view>
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/edit.png" /></view><text>默写全对</text></view>
+            <text class="rule-points is-plus">+{{vm.allCorrectMinutes}} 分钟</text>
+          </view>
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/star-fill.png" /></view><text>考试 95 分及以上</text></view>
+            <text class="rule-points is-plus">+10 分钟</text>
+          </view>
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/edit.png" /></view><text>考试低于 95 分</text></view>
+            <text class="rule-points is-minus">−5 分钟</text>
+          </view>
+          <view class="rule-row">
+            <view class="rule-left"><view class="rule-dot"><image class="ico-xs" src="/assets/icons/refresh.png" /></view><text>本周没用完的时间</text></view>
+            <text class="rule-points is-carry">滚入下周</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="tip-note">
+        <view class="tape"></view>
+        <view class="tip-text">
+          <text class="tip-title">小提示</text>
+          <text class="tip-body">勾选「口算」或「默写」后，记得告诉我有没有全对，{{vm.allCorrectMinutes}} 分钟奖励别漏领！</text>
+        </view>
+        <image class="tip-buddy" src="/assets/buddy-face.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+</view>

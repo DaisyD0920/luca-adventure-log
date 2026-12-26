@@ -1,0 +1,9 @@
+{
+  "name": "adventure-api",
+  "version": "1.0.0",
+  "description": "小勇者的冒险手账 · 云函数代理（词典/英音/豆瓣读书）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
