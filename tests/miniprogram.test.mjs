@@ -59,6 +59,7 @@ test('Mini Program WXML templates have balanced tags and valid referenced assets
       }
     }
     assert.equal(stack.length, 0, `Unclosed tags in ${file}: ${stack.join(', ')}`);
+    assert.ok(!/\{\{[^}]*\\'[^}]*\}\}/.test(raw), `Avoid backslash-escaped single quotes inside WXML {{}} in ${file}`);
 
     for (const assetMatch of raw.matchAll(/\/assets\/[a-zA-Z0-9_./-]+\.png/g)) {
       if (assetMatch[0].includes('{{')) continue;

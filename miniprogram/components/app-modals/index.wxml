@@ -144,7 +144,7 @@
 
         <view class="field">
           <text class="field-label">书名</text>
-          <input class="input" value="{{bookTitle}}" maxlength="60" placeholder="{{modal.lang === 'zh' ? '如：夏洛的网' : '如：Charlotte\'s Web'}}" cursor-spacing="20" bindinput="onBookTitleInput" />
+          <input class="input" value="{{bookTitle}}" maxlength="60" placeholder="{{modal.lang === 'zh' ? '如：夏洛的网' : '如：Charlotte’s Web'}}" cursor-spacing="20" bindinput="onBookTitleInput" />
         </view>
 
         <view class="field">
