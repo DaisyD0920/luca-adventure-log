@@ -1,0 +1,195 @@
+<view class="reward-view {{isWide ? 'is-wide' : 'is-phone'}}">
+  <view class="page-head">
+    <text class="kicker">TIME VAULT</text>
+    <text class="page-title">游戏时间存折</text>
+    <text class="page-sub">完成冒险赚时间，用掉的时间记在这里；本周剩下的，下周一自动滚入下一周。</text>
+  </view>
+
+  <!-- 余额大卡 -->
+  <view class="card vault-card">
+    <view class="vault-main">
+      <image class="vault-gem" src="/assets/gem.png" mode="aspectFit" />
+      <view class="vault-main-text">
+        <text class="vault-label">现在可以玩</text>
+        <view class="vault-number-row">
+          <text class="vault-number {{vm.negative ? 'is-negative' : ''}}">{{vm.balanceText}}</text>
+          <text class="vault-unit">{{vm.negative ? '分钟（欠着）' : '分钟'}}</text>
+        </view>
+        <text class="vault-sub">{{vm.goalSub}}</text>
+      </view>
+    </view>
+
+    <view class="vault-breakdown">
+      <view class="bd-row">
+        <text class="bd-label">上周结余</text>
+        <text class="bd-num {{vm.carryClass}}">{{vm.carryText}} 分钟</text>
+      </view>
+      <view class="bd-row">
+        <text class="bd-label">本周赚到</text>
+        <text class="bd-num is-plus">+{{vm.summary.earned}} 分钟</text>
+      </view>
+      <view class="bd-row">
+        <text class="bd-label">本周已用</text>
+        <text class="bd-num {{vm.spentAbs > 0 ? 'is-minus' : ''}}">−{{vm.spentAbs}} 分钟</text>
+      </view>
+      <view class="bd-row is-total">
+        <text class="bd-label">本周剩余</text>
+        <text class="bd-num">{{vm.balanceText}} 分钟</text>
+      </view>
+      <view class="vault-next">
+        <image class="ico-xs" src="/assets/icons/refresh.png" />
+        <text>每周一自动开启新一周，剩余时间自动滚入下周。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 赚 / 用双栏 -->
+  <view class="reward-grid">
+    <view class="card earn-card">
+      <view class="tape"></view>
+      <view class="card-head">
+        <view class="card-head-left">
+          <view class="title-doodle">
+            <image class="ico-md" src="/assets/icons/star-fill.png" />
+          </view>
+          <view>
+            <text class="kicker">EARN</text>
+            <text class="card-title">赚游戏时间</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="earn-buttons">
+        <button class="earn-btn" data-kind="oral" bindtap="onQuickReward">
+          <view class="earn-left">
+            <view class="earn-icon"><image class="ico-md" src="/assets/icons/bolt.png" /></view>
+            <view class="earn-texts">
+              <text class="earn-title">口算全对</text>
+              <text class="earn-sub">学校口算一次全对</text>
+            </view>
+          </view>
+          <text class="earn-value">+{{vm.allCorrectMinutes}} 分钟</text>
+        </button>
+
+        <button class="earn-btn" data-kind="dictation" bindtap="onQuickReward">
+          <view class="earn-left">
+            <view class="earn-icon"><image class="ico-md" src="/assets/icons/edit.png" /></view>
+            <view class="earn-texts">
+              <text class="earn-title">默写全对</text>
+              <text class="earn-sub">学校默写一次全对</text>
+            </view>
+          </view>
+          <text class="earn-value">+{{vm.allCorrectMinutes}} 分钟</text>
+        </button>
+
+        <button class="earn-btn is-white" bindtap="onOpenExam">
+          <view class="earn-left">
+            <view class="earn-icon"><image class="ico-md" src="/assets/icons/star-fill.png" /></view>
+            <view class="earn-texts">
+              <text class="earn-title">登记考试成绩</text>
+              <text class="earn-sub">95 分及以上 +10，低于 95 分 −5</text>
+            </view>
+          </view>
+          <view class="earn-value-exam">
+            <text class="exam-plus">≥95 +10</text>
+            <text class="exam-minus">&lt;95 −5</text>
+          </view>
+        </button>
+      </view>
+
+      <text class="card-footnote">完成作业的 +1 分钟会在「今日作业」里自动入账。点错了可在下面记录里撤销。</text>
+    </view>
+
+    <view class="card spend-card">
+      <view class="tape tape-green tape-right"></view>
+      <view class="card-head">
+        <view class="card-head-left">
+          <view class="title-doodle">
+            <image class="ico-md" src="/assets/icons/clock.png" />
+          </view>
+          <view>
+            <text class="kicker">SPEND</text>
+            <text class="card-title">使用游戏时间</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="spend-input-wrap">
+        <input
+          class="input spend-input"
+          type="number"
+          value="{{spendInput}}"
+          placeholder="0"
+          cursor-spacing="20"
+          bindinput="onSpendInput"
+        />
+        <text class="spend-unit">分钟</text>
+      </view>
+
+      <view class="quick-chips">
+        <button
+          wx:for="{{quickChips}}"
+          wx:key="*this"
+          class="chip {{spendInput === '' + item ? 'is-active' : ''}}"
+          data-minutes="{{item}}"
+          bindtap="onSpendChip"
+        >{{item}} 分钟</button>
+      </view>
+
+      <input
+        class="input spend-note"
+        value="{{spendNote}}"
+        maxlength="30"
+        placeholder="用途（可不填），如：看动画 / 玩游戏"
+        cursor-spacing="20"
+        bindinput="onSpendNote"
+      />
+
+      <text class="spend-msg {{spendMsgError ? 'is-error' : ''}}">{{spendMsg || vm.defaultSpendHint}}</text>
+
+      <button class="btn btn-leaf btn-block" bindtap="onSpendSubmit">
+        <image class="ico-sm" src="/assets/icons/clock.png" />
+        <text>花掉这些时间</text>
+      </button>
+
+      <text class="card-footnote">花掉的时间会从余额里扣除；支持在下方时间记录里一键撤销。</text>
+    </view>
+  </view>
+
+  <!-- 时间记录流水 -->
+  <view class="card ledger-card">
+    <view class="card-head">
+      <view class="card-head-left">
+        <view class="title-doodle">
+          <image class="ico-md" src="/assets/icons/book.png" />
+        </view>
+        <text class="card-title">时间记录</text>
+        <text wx:if="{{vm.totalEntries}}" class="pill pill-soft">共 {{vm.totalEntries}} 条</text>
+      </view>
+    </view>
+
+    <view wx:if="{{vm.groups.length}}" class="ledger-list">
+      <view wx:for="{{vm.groups}}" wx:key="key" class="ledger-group">
+        <view class="ledger-group-head">
+          <text class="lg-title">{{item.title}}<text class="lg-range">{{item.range}}</text></text>
+          <text class="lg-sub">小计 {{item.subtotalText}}</text>
+        </view>
+        <view wx:for="{{item.entries}}" wx:for-item="e" wx:key="id" class="ledger-item">
+          <view class="ledger-icon {{e.iconClass}}">
+            <image class="ico-sm" src="{{e.iconSrc}}" />
+          </view>
+          <view class="ledger-info">
+            <text class="ledger-reason">{{e.reason}}</text>
+            <text class="ledger-time">{{e.timeText}}</text>
+          </view>
+          <text class="ledger-delta {{e.minus ? 'is-minus' : ''}}">{{e.deltaText}}</text>
+          <text wx:if="{{e.locked}}" class="ledger-locked">作业里撤销</text>
+          <button wx:else class="ledger-undo" data-id="{{e.id}}" bindtap="onUndoEntry">撤销</button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">
+      <text class="empty-text">还没有时间记录。完成第一项作业，或者记一次口算全对，第一颗时间宝石就会出现在这里。</text>
+    </view>
+  </view>
+</view>

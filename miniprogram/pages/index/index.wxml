@@ -1,0 +1,258 @@
+<view class="shell-root {{layout.isWide ? 'is-wide' : 'is-phone'}} {{layout.isLandscape ? 'is-landscape' : ''}}">
+  <!-- 自定义顶部栏：精准避让微信右上角胶囊，兼容手机刘海屏与 iPad 横竖屏 -->
+  <view class="top-chrome" style="padding-top: {{layout.capsuleTop}}px;">
+    <view class="app-container">
+      <!-- 顶部第一行：品牌标题（右侧自动预留胶囊安全边距） -->
+      <view
+        class="site-header"
+        style="min-height: {{layout.capsuleHeight}}px; padding-right: {{layout.capsuleRightInset}}px;"
+      >
+        <view class="brand">
+          <image class="brand-logo" src="/assets/logo.png" mode="aspectFit" />
+          <view class="brand-text">
+            <text wx:if="{{layout.isWide}}" class="brand-kicker">LUCA'S ADVENTURE LOG</text>
+            <text class="brand-title">{{heroName}} 的冒险手账</text>
+          </view>
+        </view>
+
+        <!-- iPad 宽屏下，HUD 与设置直接放在标题右侧（仍完全在胶囊左侧） -->
+        <view wx:if="{{layout.isWide}}" class="header-actions">
+          <view class="sync-pill is-{{syncStatus.status}}" bindtap="onOpenSettings">
+            <view class="sync-dot"></view>
+            <text class="sync-pill-text">{{syncStatus.message}}</text>
+          </view>
+          <button class="hud-pill {{balanceNegative ? 'is-negative' : ''}}" bindtap="onGoReward">
+            <image class="hud-gem" src="/assets/gem.png" mode="aspectFit" />
+            <text class="hud-label">游戏时间</text>
+            <text class="hud-number">{{balanceText}}</text>
+            <text class="hud-unit">分钟</text>
+          </button>
+          <button class="icon-btn" bindtap="onOpenSettings">
+            <image class="ico-md" src="/assets/icons/save.png" mode="aspectFit" />
+          </button>
+        </view>
+      </view>
+
+      <!-- 手机窄屏下，HUD 独立占第二条清爽胶囊行，完全不挤占胶囊区 -->
+      <view wx:if="{{!layout.isWide}}" class="phone-hud-bar">
+        <button class="hud-pill is-compact {{balanceNegative ? 'is-negative' : ''}}" bindtap="onGoReward">
+          <image class="hud-gem" src="/assets/gem.png" mode="aspectFit" />
+          <text class="hud-label">游戏时间</text>
+          <text class="hud-number">{{balanceText}}</text>
+          <text class="hud-unit">分钟</text>
+        </button>
+
+        <view class="phone-hud-right">
+          <view class="sync-pill is-{{syncStatus.status}}" bindtap="onOpenSettings">
+            <view class="sync-dot"></view>
+            <text class="sync-pill-text">{{syncShortText}}</text>
+          </view>
+          <button class="icon-btn is-sm" bindtap="onOpenSettings">
+            <image class="ico-sm" src="/assets/icons/save.png" mode="aspectFit" />
+          </button>
+        </view>
+      </view>
+
+      <!-- iPad 宽屏顶部 6 模块手账页签栏 -->
+      <view wx:if="{{layout.isWide}}" class="tabbar-wide">
+        <button
+          wx:for="{{tabs}}"
+          wx:key="id"
+          class="tab-wide {{tab === item.id ? 'is-active' : ''}}"
+          data-tab="{{item.id}}"
+          bindtap="onSwitchTab"
+        >
+          <image
+            class="tab-wide-ico"
+            src="/assets/icons/tab-{{item.icon}}{{tab === item.id ? '-active' : ''}}.png"
+            mode="aspectFit"
+          />
+          <view class="tab-wide-text">
+            <text class="tab-wide-label">{{item.label}}</text>
+            <text class="tab-wide-sub">{{item.sub}}</text>
+          </view>
+          <text wx:if="{{item.id === 'cards' && pendingCards > 0}}" class="tab-badge">{{pendingCards}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <view
+    class="app-container main-body"
+    style="padding-bottom: {{layout.isWide ? 36 : (84 + layout.safeBottom)}}px;"
+  >
+    <tab-home
+      wx:if="{{tab === 'home'}}"
+      vm="{{homeVm}}"
+      isWide="{{layout.isWide}}"
+      timerDisplay="{{timerDisplay}}"
+      timerRunning="{{timerRunning}}"
+      timerPaused="{{timerPaused}}"
+      newTaskTitle="{{newTaskTitle}}"
+      newTaskKind="{{newTaskKind}}"
+      taskHint="{{taskHint}}"
+      taskHintError="{{taskHintError}}"
+      bind:dayprev="onDayPrev"
+      bind:daynext="onDayNext"
+      bind:daypick="onDayPick"
+      bind:daytoday="onDayToday"
+      bind:timertoggle="onTimerToggle"
+      bind:timerreset="onTimerReset"
+      bind:toggletask="onToggleTask"
+      bind:awardbonus="onAwardBonus"
+      bind:deletetask="onDeleteTask"
+      bind:restorepresets="onRestorePresets"
+      bind:taskinput="onTaskInput"
+      bind:pickkind="onPickKind"
+      bind:submittask="onSubmitTask"
+      bind:gomemo="onGoMemo"
+    />
+
+    <tab-words
+      wx:elif="{{tab === 'words'}}"
+      vm="{{wordsVm}}"
+      isWide="{{layout.isWide}}"
+      isLandscape="{{layout.isLandscape}}"
+      wordDraft="{{wordDraft}}"
+      wordLoading="{{wordLoading}}"
+      wordError="{{wordError}}"
+      playingWordId="{{playingWordId}}"
+      bind:wordinput="onWordInput"
+      bind:lookup="onLookupWord"
+      bind:retry="onLookupWord"
+      bind:speak="onSpeakWord"
+      bind:edit="onEditWord"
+      bind:delete="onDeleteWord"
+    />
+
+    <tab-reading
+      wx:elif="{{tab === 'reading'}}"
+      vm="{{readingVm}}"
+      isWide="{{layout.isWide}}"
+      searchZh="{{searchZh}}"
+      searchEn="{{searchEn}}"
+      bind:searchinput="onBookSearchInput"
+      bind:searchsubmit="onBookSearchSubmit"
+      bind:pickbook="onPickBook"
+      bind:manualbook="onManualBook"
+      bind:finishbook="onFinishBook"
+      bind:deletebook="onDeleteBook"
+    />
+
+    <tab-reward
+      wx:elif="{{tab === 'reward'}}"
+      vm="{{rewardVm}}"
+      isWide="{{layout.isWide}}"
+      spendInput="{{spendInput}}"
+      spendNote="{{spendNote}}"
+      spendMsg="{{spendMsg}}"
+      spendMsgError="{{spendMsgError}}"
+      bind:quickreward="onQuickReward"
+      bind:openexam="onOpenExam"
+      bind:spendinput="onSpendInput"
+      bind:spendchip="onSpendChip"
+      bind:spendnote="onSpendNote"
+      bind:spendsubmit="onSpendSubmit"
+      bind:undoentry="onUndoEntry"
+    />
+
+    <tab-memo
+      wx:elif="{{tab === 'memo'}}"
+      vm="{{memoVm}}"
+      isWide="{{layout.isWide}}"
+      bind:addmemo="onAddMemo"
+      bind:editmemo="onEditMemo"
+      bind:deletememo="onDeleteMemo"
+      bind:restorememos="onRestoreMemos"
+    />
+
+    <tab-cards
+      wx:elif="{{tab === 'cards'}}"
+      vm="{{cardsVm}}"
+      isWide="{{layout.isWide}}"
+      isLandscape="{{layout.isLandscape}}"
+      bind:drawcard="onDrawCard"
+      bind:gohome="onGoHome"
+      bind:viewcard="onViewCard"
+    />
+
+    <view class="site-footer">
+      <text>每天进步一点点，小勇者慢慢升级 · 本机实时保存并支持云端同步</text>
+    </view>
+  </view>
+
+  <!-- 手机端底部 6 宫格手账导航栏 -->
+  <view
+    wx:if="{{!layout.isWide}}"
+    class="tabbar-phone"
+    style="padding-bottom: {{layout.safeBottom}}px;"
+  >
+    <button
+      wx:for="{{tabs}}"
+      wx:key="id"
+      class="tab-phone {{tab === item.id ? 'is-active' : ''}}"
+      data-tab="{{item.id}}"
+      bindtap="onSwitchTab"
+    >
+      <view class="tab-phone-ico-wrap">
+        <image
+          class="tab-phone-ico"
+          src="/assets/icons/tab-{{item.icon}}{{tab === item.id ? '-active' : ''}}.png"
+          mode="aspectFit"
+        />
+        <text wx:if="{{item.id === 'cards' && pendingCards > 0}}" class="tab-badge is-mini">{{pendingCards}}</text>
+      </view>
+      <text class="tab-phone-label">{{item.shortLabel}}</text>
+    </button>
+  </view>
+
+  <!-- 全部弹窗 -->
+  <app-modals
+    modal="{{modal}}"
+    isWide="{{layout.isWide}}"
+    syncStatus="{{syncStatus}}"
+    syncKey="{{syncKey}}"
+    heroName="{{heroName}}"
+    bind:close="onCloseModal"
+    bind:bonusconfirm="onBonusConfirm"
+    bind:drawnext="onDrawNext"
+    bind:gocards="onGoCardsFromModal"
+    bind:examsubmit="onExamSubmit"
+    bind:retrybookdetail="onRetryBookDetail"
+    bind:booksubmit="onBookSubmit"
+    bind:wordeditsubmit="onWordEditSubmit"
+    bind:memosubmit="onMemoSubmit"
+    bind:namesubmit="onNameSubmit"
+    bind:savesynckey="onSaveSyncKey"
+    bind:manualsync="onManualSync"
+    bind:exportfile="onExportFile"
+    bind:exportcopy="onExportCopy"
+    bind:importfile="onImportFile"
+    bind:importjson="onImportJson"
+    bind:openclear="onOpenClear"
+    bind:confirm="onConfirmSubmit"
+  />
+
+  <!-- Toast（带撤销按钮） -->
+  <view
+    wx:if="{{toast}}"
+    class="toast-wrap"
+    style="bottom: {{layout.isWide ? 26 : (76 + layout.safeBottom)}}px;"
+  >
+    <view class="toast {{toast.type === 'error' ? 'is-error' : ''}}">
+      <text class="toast-msg">{{toast.message}}</text>
+      <button wx:if="{{toast.action}}" class="toast-action" bindtap="onToastAction">{{toast.action}}</button>
+    </view>
+  </view>
+
+  <!-- 彩带庆祝层 -->
+  <view wx:if="{{confetti.length}}" class="confetti-root">
+    <view
+      wx:for="{{confetti}}"
+      wx:key="id"
+      class="confetti-piece {{item.round ? 'is-round' : ''}}"
+      style="left: {{item.left}}%; top: {{item.top}}%; background: {{item.color}}; --dx: {{item.dx}}px; --dy: {{item.dy}}px; --rot: {{item.rot}}deg; animation-delay: {{item.delay}}ms;"
+    ></view>
+  </view>
+</view>

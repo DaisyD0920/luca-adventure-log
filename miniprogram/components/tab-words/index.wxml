@@ -1,0 +1,146 @@
+<view class="words-view {{isWide ? 'is-wide' : 'is-phone'}} {{isLandscape ? 'is-landscape' : ''}}">
+  <view class="page-head">
+    <text class="kicker">WORD DEX</text>
+    <view class="page-title-row">
+      <text class="page-title">本周单词图鉴</text>
+      <text class="pill pill-sun">本周 {{vm.currentCount}} 个</text>
+    </view>
+    <text class="page-sub">{{vm.weekRange}} · 输入单词，自动匹配英音、音标、英汉和英英释义。</text>
+  </view>
+
+  <!-- 捕捉输入框 -->
+  <view class="card capture-card">
+    <view class="tape tape-green"></view>
+    <text class="capture-title">捕捉新单词</text>
+    <text class="capture-sub">输入一个英文单词或短语，剩下的交给词典。</text>
+    <view class="capture-form">
+      <input
+        class="input capture-input"
+        value="{{wordDraft}}"
+        maxlength="40"
+        placeholder="输入英文单词，例如 adventure"
+        confirm-type="search"
+        disabled="{{wordLoading}}"
+        cursor-spacing="20"
+        bindinput="onWordInput"
+        bindconfirm="onLookup"
+      />
+      <button class="btn btn-sun" disabled="{{wordLoading}}" bindtap="onLookup">
+        <view wx:if="{{wordLoading}}" class="spinner"></view>
+        <image wx:else class="ico-sm" src="/assets/icons/search.png" mode="aspectFit" />
+        <text>{{wordLoading ? '查词中…' : '收进图鉴'}}</text>
+      </button>
+    </view>
+    <view wx:if="{{wordError}}" class="form-error capture-error">
+      <text class="err-text">{{wordError}}</text>
+      <button class="link-btn link-coral" disabled="{{wordLoading}}" bindtap="onRetry">再查一次</button>
+    </view>
+    <text class="field-hint">支持单词和短语（如 ice cream）；英式音标与发音来自有道词典，英英释义来自 Free Dictionary。</text>
+  </view>
+
+  <!-- 本周单词网格 -->
+  <view wx:if="{{vm.current.length}}" class="word-grid">
+    <view wx:for="{{vm.current}}" wx:key="id" class="card word-card">
+      <view class="word-top">
+        <view class="word-heading">
+          <text class="word-main">{{item.word}}</text>
+          <view class="phon-row">
+            <text class="uk-tag">英音</text>
+            <text class="phon {{item.phoneticUK ? '' : 'is-empty'}}">{{item.phoneticUK ? '/' + item.phoneticUK + '/' : '音标暂缺'}}</text>
+          </view>
+        </view>
+        <button
+          class="speak-btn {{playingWordId === item.id ? 'is-playing' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSpeak"
+        >
+          <image
+            class="ico-md"
+            src="{{playingWordId === item.id ? '/assets/icons/speaker-active.png' : '/assets/icons/speaker.png'}}"
+            mode="aspectFit"
+          />
+          <text>英音</text>
+        </button>
+      </view>
+
+      <view class="meaning-box">
+        <block wx:if="{{item.zh.length}}">
+          <view wx:for="{{item.zh}}" wx:for-item="line" wx:for-index="idx" wx:key="*this" class="meaning-line">
+            <text wx:if="{{idx === 0}}" class="badge-zh">英汉</text>
+            <text class="meaning-text">{{line}}</text>
+          </view>
+        </block>
+        <view wx:else class="meaning-line">
+          <text class="badge-zh">英汉</text>
+          <text class="en-muted">暂时没有查到中文释义，点右下角小铅笔补上吧。</text>
+        </view>
+      </view>
+
+      <view class="meaning-box meaning-en">
+        <block wx:if="{{item.enParsed.length}}">
+          <view wx:for="{{item.enParsed}}" wx:for-item="el" wx:for-index="idx" wx:key="idx" class="meaning-line">
+            <text wx:if="{{idx === 0}}" class="badge-en">英英</text>
+            <text wx:if="{{el.pos}}" class="pos-chip">{{el.pos}}</text>
+            <text class="meaning-text">{{el.text}}</text>
+          </view>
+        </block>
+        <view wx:else class="meaning-line">
+          <text class="badge-en">英英</text>
+          <text class="en-muted">暂时没有查到英英释义，可以点小铅笔手动补充。</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.formsText}}" class="word-forms">
+        <text class="badge-en">变形</text>
+        <text class="forms-text">{{item.formsText}}</text>
+      </view>
+
+      <view class="word-foot">
+        <text class="word-source">{{item.sourceText}}</text>
+        <view class="word-foot-actions">
+          <button class="icon-ghost" data-id="{{item.id}}" bindtap="onEdit">
+            <image class="ico-sm" src="/assets/icons/edit.png" mode="aspectFit" />
+          </button>
+          <button class="icon-ghost is-danger" data-id="{{item.id}}" bindtap="onDelete">
+            <image class="ico-sm" src="/assets/icons/trash-coral.png" mode="aspectFit" />
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="card empty-state">
+    <image class="empty-art" src="/assets/empty-words.png" mode="aspectFit" />
+    <text class="empty-title">图鉴里还没有新单词</text>
+    <text class="empty-text">把今天在书里、课上新遇到的单词输入上面的方框，它会自动配上英音、音标和两种释义，成为你的第一张单词卡。</text>
+  </view>
+
+  <!-- 往期单词归档 -->
+  <view wx:if="{{vm.archivedTotal > 0}}" class="card archive-card">
+    <view class="archive-head" bindtap="onToggleArchive">
+      <text class="archive-title">往期单词（{{vm.archivedTotal}} 个 · {{vm.archiveGroups.length}} 周）</text>
+      <text class="archive-toggle">{{archiveOpen ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view wx:if="{{archiveOpen}}" class="archive-body">
+      <view wx:for="{{vm.archiveGroups}}" wx:key="key" class="archive-week">
+        <text class="archive-week-title">{{item.range}} · {{item.label}}（{{item.items.length}} 个）</text>
+        <view wx:for="{{item.items}}" wx:for-item="w" wx:key="id" class="word-mini">
+          <view class="word-mini-main">
+            <text class="word-mini-word">{{w.word}}</text>
+            <text wx:if="{{w.phoneticUK}}" class="word-mini-phon">/{{w.phoneticUK}}/</text>
+            <text class="word-mini-zh">{{w.zhFirst}}</text>
+          </view>
+          <button class="icon-ghost" data-id="{{w.id}}" bindtap="onSpeak">
+            <image class="ico-sm" src="{{playingWordId === w.id ? '/assets/icons/speaker-active.png' : '/assets/icons/speaker.png'}}" />
+          </button>
+          <button class="icon-ghost" data-id="{{w.id}}" bindtap="onEdit">
+            <image class="ico-sm" src="/assets/icons/edit.png" />
+          </button>
+          <button class="icon-ghost is-danger" data-id="{{w.id}}" bindtap="onDelete">
+            <image class="ico-sm" src="/assets/icons/trash-coral.png" />
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

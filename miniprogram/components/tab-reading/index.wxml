@@ -1,0 +1,285 @@
+<view class="reading-view {{isWide ? 'is-wide' : 'is-phone'}}">
+  <view class="page-head">
+    <text class="kicker">READING MAP</text>
+    <text class="page-title">阅读藏宝图</text>
+    <text class="page-sub">{{vm.stats.year}} 年 · 每读完一本，就点亮一颗星；字数按豆瓣读书的页数估算。</text>
+  </view>
+
+  <!-- 年度三统计卡 -->
+  <view class="reading-stats">
+    <view class="card stat-card">
+      <text class="stat-label">今年读完</text>
+      <view class="stat-value-row">
+        <text class="stat-value">{{vm.stats.finishedCount}}</text>
+        <text class="stat-unit">本</text>
+      </view>
+      <text class="stat-note">读完才算数</text>
+    </view>
+    <view class="card stat-card is-sun">
+      <text class="stat-label">今年累计阅读</text>
+      <view class="stat-value-row">
+        <text class="stat-value">{{vm.stats.finishedWan}}</text>
+        <text class="stat-unit">万字</text>
+      </view>
+      <text class="stat-note">英文按词计</text>
+    </view>
+    <view class="card stat-card is-leaf">
+      <text class="stat-label">正在读</text>
+      <view class="stat-value-row">
+        <text class="stat-value">{{vm.stats.readingCount}}</text>
+        <text class="stat-unit">本</text>
+      </view>
+      <text class="stat-note">{{vm.stats.readingCount ? '约 ' + vm.stats.readingWan + ' 万字' : '读完计入左边'}}</text>
+    </view>
+  </view>
+
+  <!-- 手机端中/英书架切换条（iPad 端直接双栏并排显示） -->
+  <view wx:if="{{!isWide}}" class="seg shelf-switcher">
+    <view
+      class="seg-item {{activeLang === 'zh' ? 'is-active' : ''}}"
+      data-lang="zh"
+      bindtap="onSwitchShelf"
+    >中文书架（{{vm.zh.stats.totalCount}}）</view>
+    <view
+      class="seg-item {{activeLang === 'en' ? 'is-active' : ''}}"
+      data-lang="en"
+      bindtap="onSwitchShelf"
+    >英文书架（{{vm.en.stats.totalCount}}）</view>
+  </view>
+
+  <!-- 双书架容器 -->
+  <view class="shelves">
+    <!-- 中文书架 -->
+    <view wx:if="{{isWide || activeLang === 'zh'}}" class="card shelf shelf-zh">
+      <view class="tape tape-green"></view>
+      <view class="shelf-head">
+        <view class="shelf-title-wrap">
+          <view class="shelf-flag is-zh">中</view>
+          <view>
+            <text class="shelf-title">中文书架</text>
+            <text class="shelf-meta">今年读完 {{vm.zh.stats.finishedCount}} 本 · 在读 {{vm.zh.stats.readingCount}} 本</text>
+          </view>
+        </view>
+        <text class="shelf-total">今年 {{vm.zh.stats.finishedWan}} 万字</text>
+      </view>
+
+      <view class="book-search">
+        <input
+          class="input search-input"
+          value="{{searchZh.query}}"
+          maxlength="60"
+          placeholder="输入中文书名，如 夏洛的网"
+          confirm-type="search"
+          data-lang="zh"
+          cursor-spacing="20"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchSubmit"
+        />
+        <button class="btn btn-sun" data-lang="zh" bindtap="onSearchSubmit">
+          <image class="ico-sm" src="/assets/icons/search.png" />
+          <text>找书</text>
+        </button>
+      </view>
+
+      <view class="shelf-hint-row">
+        <text class="shelf-hint">页数、封面来自豆瓣读书，自动换算字数</text>
+        <button class="link-btn" data-lang="zh" bindtap="onManualBook">
+          <image class="ico-xs" src="/assets/icons/plus.png" />
+          <text>手动添加</text>
+        </button>
+      </view>
+
+      <!-- 中文搜索结果 -->
+      <view wx:if="{{searchZh.loading}}" class="search-status">
+        <view class="spinner"></view>
+        <text>正在豆瓣读书里找《{{searchZh.query}}》…</text>
+      </view>
+      <view wx:elif="{{searchZh.error}}" class="form-error">
+        <text class="err-text">{{searchZh.error}}</text>
+        <button class="link-btn link-coral" data-lang="zh" bindtap="onSearchSubmit">再试一次</button>
+      </view>
+      <view wx:elif="{{searchZh.hasResults && !searchZh.results.length}}" class="search-empty">
+        <text>没找到相关书籍？</text>
+        <button class="link-btn" data-lang="zh" bindtap="onManualBook">手动添加</button>
+      </view>
+      <view wx:elif="{{searchZh.results.length}}" class="search-list">
+        <view
+          wx:for="{{searchZh.results}}"
+          wx:key="id"
+          class="result-row"
+          data-lang="zh"
+          data-id="{{item.id}}"
+          bindtap="onPickBook"
+        >
+          <view class="result-thumb">
+            <image wx:if="{{item.displayCover}}" class="cover-img" src="{{item.displayCover}}" mode="aspectFill" />
+            <text wx:else class="thumb-fallback">{{item.initial}}</text>
+          </view>
+          <view class="result-info">
+            <text class="result-title">{{item.title}}</text>
+            <text class="result-meta">{{item.meta}}</text>
+          </view>
+          <text class="result-cta">选这本 →</text>
+        </view>
+      </view>
+
+      <!-- 中文书架列表 -->
+      <view wx:if="{{vm.zh.items.length}}" class="book-list">
+        <view wx:for="{{vm.zh.items}}" wx:key="id" class="book-card {{item.status === 'finished' ? 'is-finished' : ''}}">
+          <view class="book-cover">
+            <image wx:if="{{item.displayCover}}" class="cover-img" src="{{item.displayCover}}" mode="aspectFill" />
+            <view wx:else class="cover-fallback">
+              <image class="ico-md" src="/assets/icons/book.png" />
+              <text class="cover-fallback-title">{{item.shortTitle}}</text>
+            </view>
+          </view>
+          <view class="book-info">
+            <text class="book-title">{{item.title}}</text>
+            <text wx:if="{{item.author}}" class="book-author">{{item.author}}</text>
+            <view class="book-meta">
+              <text class="meta-chip is-strong">{{item.wordText}}</text>
+              <text wx:if="{{item.pages}}" class="meta-chip">{{item.pages}} 页</text>
+              <text class="meta-chip">{{item.densityText}}</text>
+            </view>
+            <view class="book-actions">
+              <button wx:if="{{item.status === 'reading'}}" class="btn btn-sun btn-sm" data-id="{{item.id}}" bindtap="onFinishBook">
+                <image class="ico-xs" src="/assets/icons/check.png" />
+                <text>读完啦！</text>
+              </button>
+              <view wx:else class="status-stamp">
+                <image class="ico-xs" src="/assets/icons/check.png" />
+                <text>{{item.finishedLabel}}</text>
+              </view>
+              <button class="icon-ghost is-danger" data-id="{{item.id}}" bindtap="onDeleteBook">
+                <image class="ico-sm" src="/assets/icons/trash-coral.png" />
+              </button>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-shelf">
+        <image class="empty-shelf-art" src="/assets/empty-zh.png" mode="aspectFit" />
+        <text class="empty-shelf-title">中文书架还空着</text>
+        <text class="empty-shelf-text">搜一本正在读的书，或者点「手动添加」把它放上来。</text>
+      </view>
+    </view>
+
+    <!-- 英文书架 -->
+    <view wx:if="{{isWide || activeLang === 'en'}}" class="card shelf shelf-en">
+      <view class="tape"></view>
+      <view class="shelf-head">
+        <view class="shelf-title-wrap">
+          <view class="shelf-flag is-en">EN</view>
+          <view>
+            <text class="shelf-title">英文书架</text>
+            <text class="shelf-meta">今年读完 {{vm.en.stats.finishedCount}} 本 · 在读 {{vm.en.stats.readingCount}} 本</text>
+          </view>
+        </view>
+        <text class="shelf-total">今年 {{vm.en.stats.finishedWan}} 万字</text>
+      </view>
+
+      <view class="book-search">
+        <input
+          class="input search-input"
+          value="{{searchEn.query}}"
+          maxlength="60"
+          placeholder="输入英文书名，如 Charlotte's Web"
+          confirm-type="search"
+          data-lang="en"
+          cursor-spacing="20"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchSubmit"
+        />
+        <button class="btn btn-sun" data-lang="en" bindtap="onSearchSubmit">
+          <image class="ico-sm" src="/assets/icons/search.png" />
+          <text>找书</text>
+        </button>
+      </view>
+
+      <view class="shelf-hint-row">
+        <text class="shelf-hint">页数、封面来自豆瓣读书，自动换算词数</text>
+        <button class="link-btn" data-lang="en" bindtap="onManualBook">
+          <image class="ico-xs" src="/assets/icons/plus.png" />
+          <text>手动添加</text>
+        </button>
+      </view>
+
+      <view wx:if="{{searchEn.loading}}" class="search-status">
+        <view class="spinner"></view>
+        <text>正在豆瓣读书里找《{{searchEn.query}}》…</text>
+      </view>
+      <view wx:elif="{{searchEn.error}}" class="form-error">
+        <text class="err-text">{{searchEn.error}}</text>
+        <button class="link-btn link-coral" data-lang="en" bindtap="onSearchSubmit">再试一次</button>
+      </view>
+      <view wx:elif="{{searchEn.hasResults && !searchEn.results.length}}" class="search-empty">
+        <text>没找到相关书籍？</text>
+        <button class="link-btn" data-lang="en" bindtap="onManualBook">手动添加</button>
+      </view>
+      <view wx:elif="{{searchEn.results.length}}" class="search-list">
+        <view
+          wx:for="{{searchEn.results}}"
+          wx:key="id"
+          class="result-row"
+          data-lang="en"
+          data-id="{{item.id}}"
+          bindtap="onPickBook"
+        >
+          <view class="result-thumb">
+            <image wx:if="{{item.displayCover}}" class="cover-img" src="{{item.displayCover}}" mode="aspectFill" />
+            <text wx:else class="thumb-fallback">{{item.initial}}</text>
+          </view>
+          <view class="result-info">
+            <text class="result-title">{{item.title}}</text>
+            <text class="result-meta">{{item.meta}}</text>
+          </view>
+          <text class="result-cta">选这本 →</text>
+        </view>
+      </view>
+
+      <view wx:if="{{vm.en.items.length}}" class="book-list">
+        <view wx:for="{{vm.en.items}}" wx:key="id" class="book-card {{item.status === 'finished' ? 'is-finished' : ''}}">
+          <view class="book-cover">
+            <image wx:if="{{item.displayCover}}" class="cover-img" src="{{item.displayCover}}" mode="aspectFill" />
+            <view wx:else class="cover-fallback">
+              <image class="ico-md" src="/assets/icons/book.png" />
+              <text class="cover-fallback-title">{{item.shortTitle}}</text>
+            </view>
+          </view>
+          <view class="book-info">
+            <text class="book-title">{{item.title}}</text>
+            <text wx:if="{{item.author}}" class="book-author">{{item.author}}</text>
+            <view class="book-meta">
+              <text class="meta-chip is-strong">{{item.wordText}}</text>
+              <text wx:if="{{item.pages}}" class="meta-chip">{{item.pages}} 页</text>
+              <text class="meta-chip">{{item.densityText}}</text>
+            </view>
+            <view class="book-actions">
+              <button wx:if="{{item.status === 'reading'}}" class="btn btn-sun btn-sm" data-id="{{item.id}}" bindtap="onFinishBook">
+                <image class="ico-xs" src="/assets/icons/check.png" />
+                <text>读完啦！</text>
+              </button>
+              <view wx:else class="status-stamp">
+                <image class="ico-xs" src="/assets/icons/check.png" />
+                <text>{{item.finishedLabel}}</text>
+              </view>
+              <button class="icon-ghost is-danger" data-id="{{item.id}}" bindtap="onDeleteBook">
+                <image class="ico-sm" src="/assets/icons/trash-coral.png" />
+              </button>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-shelf">
+        <image class="empty-shelf-art" src="/assets/empty-en.png" mode="aspectFit" />
+        <text class="empty-shelf-title">英文书架还空着</text>
+        <text class="empty-shelf-text">搜一本正在读的书，或者点「手动添加」把它放上来。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="reading-note">
+    <image class="ico-md" src="/assets/icons/info.png" />
+    <text class="reading-note-text">页数、封面来自豆瓣读书；字数 = 页数 × 每页字数估算（中文按字、英文按词，加入前可在弹窗里改成准确字数）。只有读完的书才计入「今年读完」和「今年累计阅读」。</text>
+  </view>
+</view>

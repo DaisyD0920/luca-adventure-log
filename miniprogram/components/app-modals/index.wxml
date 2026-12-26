@@ -1,0 +1,395 @@
+<view wx:if="{{modal}}" class="modal-overlay {{isWide ? 'is-wide' : 'is-phone'}}" bindtap="onClose">
+  <!-- 1. 口算 / 默写全对弹窗 -->
+  <view wx:if="{{modal.type === 'bonus'}}" class="modal-card bonus-card" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <view class="bonus-inner">
+        <image class="bonus-art" src="/assets/buddy-face.png" mode="aspectFit" />
+        <text class="modal-kicker">ALL CORRECT?</text>
+        <text class="bonus-title">{{modal.label}}全对了吗？</text>
+        <text class="bonus-sub">全对的话，再奖励 {{modal.minutes}} 分钟游戏时间！如果检查出小错误也没关系，下次再来领。</text>
+        <view class="bonus-actions">
+          <button class="btn btn-sun btn-lg btn-block" bindtap="onBonusConfirm">
+            <image class="ico-md" src="/assets/icons/star-fill.png" />
+            <text>全对！再领 +{{modal.minutes}} 分钟</text>
+          </button>
+          <button class="btn btn-ghost btn-block" bindtap="onClose">这次没有全对，先不加</button>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 2. 抽卡 & 卡片详情弹窗 -->
+  <view wx:elif="{{modal.type === 'card'}}" class="modal-card draw-modal is-{{modal.rarity}}" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <view class="draw-inner">
+        <text class="modal-kicker">{{modal.kicker}}</text>
+        <text class="draw-heading">{{modal.title}}</text>
+
+        <view class="draw-stage">
+          <view class="draw-card-big rarity-{{modal.rarity}} {{modal.locked ? 'is-locked' : ''}} {{modal.animateFlip ? 'is-flipping' : ''}}">
+            <view class="dcb-top">
+              <text class="dcb-rarity">{{modal.starsText}} {{modal.rarityLabel}}</text>
+              <text class="dcb-no">No.{{modal.no}}</text>
+            </view>
+            <view class="dcb-art">
+              <image class="dcb-img {{modal.locked ? 'is-silhouette' : ''}}" src="/assets/cards/{{modal.cardId}}.png" mode="aspectFit" />
+              <text wx:if="{{modal.locked}}" class="dcb-mystery">?</text>
+            </view>
+            <text class="dcb-name">{{modal.locked ? '？？？' : modal.cardName}}</text>
+            <text class="dcb-en">{{modal.locked ? 'NOT YET FOUND' : modal.cardEn}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{modal.badgeText}}" class="draw-badge is-{{modal.badgeKind}}">{{modal.badgeText}}</view>
+        <text class="draw-praise">{{modal.praiseText}}</text>
+        <text class="draw-source">{{modal.sourceLine}}</text>
+
+        <view class="modal-actions draw-actions">
+          <block wx:if="{{modal.mode === 'view'}}">
+            <button class="btn btn-sun btn-block" bindtap="onClose">关闭</button>
+          </block>
+          <block wx:elif="{{modal.pending > 0}}">
+            <button class="btn btn-ghost" bindtap="onClose">收进卡册</button>
+            <button class="btn btn-sun" bindtap="onDrawNext">再抽一张（还剩 {{modal.pending}} 次）</button>
+          </block>
+          <block wx:else>
+            <button class="btn btn-ghost" bindtap="onGoCards">去卡册看看</button>
+            <button class="btn btn-sun" bindtap="onClose">收进卡册</button>
+          </block>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 3. 登记考试成绩弹窗 -->
+  <view wx:elif="{{modal.type === 'exam'}}" class="modal-card" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <text class="modal-kicker">EXAM REPORT</text>
+      <text class="modal-title">登记考试成绩</text>
+      <text class="modal-sub">95 分及以上奖励 10 分钟；低于 95 分扣 5 分钟。</text>
+      <view class="exam-rule">
+        <text class="pill pill-leaf">≥ 95 分 +10 分钟</text>
+        <text class="pill pill-coral">&lt; 95 分 −5 分钟</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">考试名称 <text class="optional">（选填）</text></text>
+        <input class="input" value="{{examName}}" maxlength="20" placeholder="如：数学单元测验" cursor-spacing="20" bindinput="onExamNameInput" />
+      </view>
+
+      <view class="field">
+        <text class="field-label">考了多少分？</text>
+        <input class="input big-score-input" type="digit" value="{{examScore}}" placeholder="0 – 100" cursor-spacing="20" bindinput="onExamScoreInput" />
+      </view>
+
+      <view class="exam-preview {{examPreviewMinus ? 'is-minus' : ''}}">
+        <text class="ep-text">{{examPreviewText}}</text>
+        <text class="ep-val">{{examPreviewValue}}</text>
+      </view>
+
+      <view wx:if="{{examError}}" class="form-error">{{examError}}</view>
+
+      <view class="modal-actions">
+        <button class="btn btn-ghost" bindtap="onClose">取消</button>
+        <button class="btn btn-sun" bindtap="onExamSubmit">记入存折</button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 4. 加入书架弹窗 -->
+  <view wx:elif="{{modal.type === 'book'}}" class="modal-card is-wide-modal" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <view wx:if="{{modal.loading}}" class="book-loading">
+        <image class="bonus-art" src="/assets/buddy-face.png" mode="aspectFit" />
+        <text class="modal-title">正在翻书页…</text>
+        <text class="modal-sub">去豆瓣读书找《{{modal.data.title || '这本书'}}》的页数和封面，马上就好。</text>
+        <view class="spinner"></view>
+        <view class="modal-actions">
+          <button class="btn btn-ghost btn-block" bindtap="onClose">先不看啦</button>
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="book-modal-head">
+          <view class="bm-cover">
+            <image wx:if="{{modal.displayCover}}" class="cover-img" src="{{modal.displayCover}}" mode="aspectFill" />
+            <view wx:else class="bm-cover-fallback">
+              <image class="ico-md" src="/assets/icons/book.png" />
+              <text>{{bookTitle || '新书'}}</text>
+            </view>
+          </view>
+          <view class="bm-head-text">
+            <text class="modal-kicker">ADD TO SHELF</text>
+            <text class="modal-title">加入{{modal.lang === 'zh' ? '中文' : '英文'}}书架</text>
+            <text class="pill pill-soft">{{modal.sourceChip}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{modal.error}}" class="form-error">
+          <text class="err-text">{{modal.error}}</text>
+          <button wx:if="{{modal.data.doubanId}}" class="link-btn link-coral" bindtap="onRetryBookDetail">再读一次</button>
+        </view>
+
+        <view class="field">
+          <text class="field-label">书名</text>
+          <input class="input" value="{{bookTitle}}" maxlength="60" placeholder="{{modal.lang === 'zh' ? '如：夏洛的网' : '如：Charlotte\'s Web'}}" cursor-spacing="20" bindinput="onBookTitleInput" />
+        </view>
+
+        <view class="field">
+          <text class="field-label">作者 <text class="optional">（选填）</text></text>
+          <input class="input" value="{{bookAuthor}}" maxlength="60" placeholder="作者 / 译者" cursor-spacing="20" bindinput="onBookAuthorInput" />
+        </view>
+
+        <view class="field-row">
+          <view class="field">
+            <text class="field-label">页数</text>
+            <input class="input" type="number" value="{{bookPages}}" placeholder="如 176" cursor-spacing="20" bindinput="onBookPagesInput" />
+          </view>
+          <view class="field">
+            <text class="field-label">阅读状态</text>
+            <view class="seg">
+              <view class="seg-item {{bookStatus === 'reading' ? 'is-active' : ''}}" data-value="reading" bindtap="onBookStatusPick">正在读</view>
+              <view class="seg-item {{bookStatus === 'finished' ? 'is-active' : ''}}" data-value="finished" bindtap="onBookStatusPick">已读完</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label">字数怎么算？</text>
+          <view class="seg">
+            <view class="seg-item {{bookMethod === 'estimate' ? 'is-active' : ''}}" data-value="estimate" bindtap="onBookMethodPick">按页数估算</view>
+            <view class="seg-item {{bookMethod === 'exact' ? 'is-active' : ''}}" data-value="exact" bindtap="onBookMethodPick">写准确字数</view>
+          </view>
+        </view>
+
+        <view wx:if="{{bookMethod === 'estimate'}}" class="field">
+          <text class="field-label">每页大概多少{{modal.lang === 'zh' ? '字' : '词'}}？</text>
+          <view class="seg">
+            <view
+              wx:for="{{bookDensities}}"
+              wx:key="key"
+              class="seg-item {{bookDensity === item.key ? 'is-active' : ''}}"
+              data-value="{{item.key}}"
+              bindtap="onBookDensityPick"
+            >{{item.label}}·{{item.perPage}}</view>
+          </view>
+        </view>
+
+        <view class="estimate-box">
+          <view class="est-top">
+            <text class="est-label">{{bookEstimateLabel}}</text>
+            <text class="est-val">{{bookEstimateValue}}</text>
+          </view>
+          <text class="est-sub">{{bookEstimateSub}}</text>
+          <view wx:if="{{bookMethod === 'exact'}}" class="exact-wrap">
+            <text class="field-label">准确字数（万字）</text>
+            <input class="input" type="digit" value="{{bookExact}}" placeholder="例如 8.8" cursor-spacing="20" bindinput="onBookExactInput" />
+          </view>
+        </view>
+
+        <view wx:if="{{bookError}}" class="form-error">{{bookError}}</view>
+
+        <view class="modal-actions">
+          <button class="btn btn-ghost" bindtap="onClose">取消</button>
+          <button class="btn btn-sun" bindtap="onBookSubmit">放上书架</button>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+
+  <!-- 5. 修改单词卡弹窗 -->
+  <view wx:elif="{{modal.type === 'word-edit'}}" class="modal-card" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <text class="modal-kicker">EDIT WORD CARD</text>
+      <text class="modal-title">修改单词卡</text>
+      <text class="modal-sub">自动查到的释义不合适时，可以在这里改成更适合自己的说法。</text>
+
+      <view class="field-row">
+        <view class="field">
+          <text class="field-label">单词</text>
+          <input class="input" value="{{editWord}}" maxlength="40" cursor-spacing="20" bindinput="onEditWordInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">英音音标</text>
+          <input class="input" value="{{editPhonetic}}" maxlength="60" placeholder="如 ˈæpl" cursor-spacing="20" bindinput="onEditPhoneticInput" />
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">中文释义 <text class="optional">（每行一条）</text></text>
+        <textarea class="textarea" value="{{editZh}}" disable-default-padding="{{true}}" placeholder="如：n. 苹果；苹果树" cursor-spacing="20" bindinput="onEditZhInput"></textarea>
+      </view>
+
+      <view class="field">
+        <text class="field-label">英英释义 <text class="optional">（每行一条，[noun] 显示为词性）</text></text>
+        <textarea class="textarea" value="{{editEn}}" disable-default-padding="{{true}}" placeholder="如：[noun] A round fruit..." cursor-spacing="20" bindinput="onEditEnInput"></textarea>
+      </view>
+
+      <view wx:if="{{wordEditError}}" class="form-error">{{wordEditError}}</view>
+
+      <view class="modal-actions">
+        <button class="btn btn-ghost" bindtap="onClose">取消</button>
+        <button class="btn btn-sun" bindtap="onWordEditSubmit">保存修改</button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 6. 添加 / 修改备忘弹窗 -->
+  <view wx:elif="{{modal.type === 'memo'}}" class="modal-card" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <text class="modal-kicker">MEMO NOTE</text>
+      <text class="modal-title">{{modal.id ? '修改备忘' : '添加备忘'}}</text>
+      <text class="modal-sub">每周重复的课程和活动，选好星期几，写清楚名字和时间就行。</text>
+
+      <view class="field">
+        <text class="field-label">星期几</text>
+        <view class="day-picker">
+          <button
+            wx:for="{{memoDays}}"
+            wx:key="*this"
+            class="day-opt {{memoDay === index + 1 ? 'is-active' : ''}}"
+            data-day="{{index + 1}}"
+            bindtap="onMemoDayPick"
+          >{{item}}</button>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">备忘名称</text>
+        <input class="input" value="{{memoTitle}}" maxlength="20" placeholder="例如：秦老师英语课" cursor-spacing="20" bindinput="onMemoTitleInput" />
+      </view>
+
+      <view class="field-row">
+        <view class="field">
+          <text class="field-label">开始时间 <text class="optional">（选填）</text></text>
+          <picker mode="time" value="{{memoStart || '16:00'}}" bindchange="onMemoStartChange">
+            <view class="input picker-input">{{memoStart || '点击选择'}}</view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">结束时间 <text class="optional">（选填）</text></text>
+          <picker mode="time" value="{{memoEnd || '17:00'}}" bindchange="onMemoEndChange">
+            <view class="input picker-input">{{memoEnd || '点击选择'}}</view>
+          </picker>
+        </view>
+      </view>
+      <view wx:if="{{memoStart || memoEnd}}" class="clear-time-row">
+        <button class="link-btn" bindtap="onMemoClearTime">清空时间（改为时间待定）</button>
+      </view>
+
+      <view class="field">
+        <text class="field-label">备注 <text class="optional">（选填）</text></text>
+        <input class="input" value="{{memoNote}}" maxlength="40" placeholder="例如：带上单词本" cursor-spacing="20" bindinput="onMemoNoteInput" />
+      </view>
+
+      <view wx:if="{{memoError}}" class="form-error">{{memoError}}</view>
+
+      <view class="modal-actions">
+        <button class="btn btn-ghost" bindtap="onClose">取消</button>
+        <button class="btn btn-sun" bindtap="onMemoSubmit">{{modal.id ? '保存修改' : '加上备忘'}}</button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 7. 存档与设置弹窗 -->
+  <view wx:elif="{{modal.type === 'settings'}}" class="modal-card is-wide-modal" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <text class="modal-kicker">SAVE ROOM</text>
+      <text class="modal-title">存档与云同步</text>
+      <text class="modal-sub">本地实时保存，已接入微信云开发自动同步，手机和 iPad 都能无缝接力。</text>
+
+      <!-- 小勇者名字 -->
+      <view class="settings-block">
+        <text class="settings-block-title">小勇者的名字</text>
+        <view class="name-row">
+          <input class="input name-input" value="{{nameInput}}" maxlength="10" cursor-spacing="20" bindinput="onNameInput" />
+          <button class="btn btn-sun btn-sm" bindtap="onNameSubmit">保存</button>
+        </view>
+        <text class="field-hint {{nameError ? 'is-error' : ''}}">{{nameError || '最多 10 个字，会显示在标题和问候语里。'}}</text>
+      </view>
+
+      <!-- 云同步 -->
+      <view class="settings-block">
+        <view class="sync-head">
+          <text class="settings-block-title">微信云同步</text>
+          <text class="pill {{syncStatus.status === 'synced' ? 'pill-leaf' : syncStatus.status === 'error' ? 'pill-coral' : 'pill-sun'}}">{{syncStatus.message || '仅本机保存'}}</text>
+        </view>
+        <text class="settings-desc">默认按当前微信号自动同步。如果家长手机与孩子 iPad 登录了不同微信，可填同一个 6 位以上「家庭同步码」共享同一本手账（留空则仅同步当前微信号）。</text>
+        <view class="name-row">
+          <input class="input name-input" value="{{syncKeyInput}}" maxlength="24" placeholder="可选：6-24位家庭同步码" cursor-spacing="20" bindinput="onSyncKeyInput" />
+          <button class="btn btn-white btn-sm" bindtap="onSaveSyncKey">应用</button>
+        </view>
+        <view class="settings-actions">
+          <button class="btn btn-sun btn-sm" bindtap="onManualSync">
+            <image class="ico-xs" src="/assets/icons/cloud.png" />
+            <text>立即同步云端</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- JSON 备份（与 Web 端互通） -->
+      <view class="settings-block">
+        <text class="settings-block-title">JSON 存档备份（与网页版互通）</text>
+        <text class="settings-desc">可导出 JSON 发送到微信文件传输助手，或从聊天记录 / 剪贴板导入网页版存档。</text>
+        <view class="settings-actions">
+          <button class="btn btn-sun btn-sm" bindtap="onExportShareFile">
+            <image class="ico-xs" src="/assets/icons/download.png" />
+            <text>转发存档文件</text>
+          </button>
+          <button class="btn btn-white btn-sm" bindtap="onExportCopy">复制 JSON</button>
+          <button class="btn btn-white btn-sm" bindtap="onImportFile">
+            <image class="ico-xs" src="/assets/icons/upload.png" />
+            <text>从聊天选文件导入</text>
+          </button>
+          <button class="btn btn-ghost btn-sm" bindtap="onTogglePaste">{{pasteOpen ? '收起粘贴框' : '粘贴 JSON 导入'}}</button>
+        </view>
+
+        <view wx:if="{{pasteOpen}}" class="paste-box">
+          <textarea class="textarea" value="{{pasteJson}}" disable-default-padding="{{true}}" placeholder="把导出的 JSON 存档粘贴到这里…" bindinput="onPasteInput"></textarea>
+          <button class="btn btn-sun btn-sm" bindtap="onImportPaste">解析并导入</button>
+        </view>
+      </view>
+
+      <view class="settings-danger">
+        <button class="link-btn link-coral" bindtap="onOpenClear">清空所有存档…</button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 8. 二次确认弹窗 -->
+  <view wx:elif="{{modal.type === 'confirm'}}" class="modal-card" catchtap="noop">
+    <button class="modal-x" bindtap="onClose">
+      <image class="ico-md" src="/assets/icons/close.png" />
+    </button>
+    <scroll-view class="modal-scroll" scroll-y>
+      <text class="modal-kicker">{{modal.danger ? 'PLEASE CONFIRM' : 'CONFIRM'}}</text>
+      <text class="modal-title">{{modal.title}}</text>
+      <text class="confirm-message">{{modal.message}}</text>
+      <view class="modal-actions">
+        <button class="btn btn-ghost" bindtap="onClose">{{modal.cancelLabel || '取消'}}</button>
+        <button class="btn {{modal.danger ? 'btn-coral' : 'btn-sun'}}" bindtap="onConfirmSubmit">{{modal.confirmLabel || '确定'}}</button>
+      </view>
+    </scroll-view>
+  </view>
+</view>

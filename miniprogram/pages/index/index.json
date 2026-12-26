@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "tab-home": "/components/tab-home/index",
+    "tab-words": "/components/tab-words/index",
+    "tab-reading": "/components/tab-reading/index",
+    "tab-reward": "/components/tab-reward/index",
+    "tab-memo": "/components/tab-memo/index",
+    "tab-cards": "/components/tab-cards/index",
+    "app-modals": "/components/app-modals/index"
+  }
+}

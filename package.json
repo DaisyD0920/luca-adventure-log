@@ -1,11 +1,15 @@
 {
   "name": "adventure-log",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "小勇者的冒险手账：给小学生的手绘风每日冒险手账（今日作业、本周单词、阅读手账、奖励存折）",
+  "description": "小勇者的冒险手账：给小学生的手绘风每日冒险手账（Web + 微信小程序手机/iPad 双端适配）",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "sync:mp": "node scripts/sync-mp-core.mjs",
+    "assets:mp": "node scripts/generate-mp-assets.mjs",
+    "build:mp": "node scripts/sync-mp-core.mjs && node scripts/generate-mp-assets.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=18"
